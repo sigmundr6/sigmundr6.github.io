@@ -194,6 +194,25 @@
     color:var(--faint);font-size:.85rem}
   .foot-inner a{color:var(--muted);text-decoration:none}
   .foot-inner a:hover{color:var(--text)}
+
+  /* Expanded spectral renderer case study */
+  .spectral-showcase{grid-column:1/-1;display:block;transform:none!important}
+  .spectral-intro{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:0}
+  .spectral-figure{padding:20px;margin:0;min-width:0}
+  .spectral-figure img{width:100%;height:auto;max-height:500px;object-fit:contain;background:#05070b;border:1px solid var(--border);border-radius:12px}
+  .spectral-figure figcaption,.spectral-caption{color:var(--muted);font-size:.82rem;line-height:1.6;margin-top:10px}
+  .spectral-details{padding:26px 24px;border-top:1px solid var(--border)}
+  .spectral-details h4{font-family:var(--font-display);font-size:1.08rem;margin:0 0 14px}
+  .spectral-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:30px}
+  .spectral-features>div,.spectral-metrics>div{padding:17px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.022);min-width:0}
+  .spectral-features h5{font-size:.94rem;margin-bottom:7px;color:var(--text)}
+  .spectral-features p{font-size:.89rem;line-height:1.6;color:var(--muted)}
+  .spectral-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .spectral-metrics strong{font-family:var(--font-display);font-size:clamp(1.8rem,3vw,2.5rem);color:var(--accent-2);display:block;line-height:1.2}
+  .spectral-metrics span,.spectral-metrics small{display:block;color:var(--muted);font-size:.86rem}
+  .spectral-metrics span{font-weight:600;color:var(--text);margin:5px 0}
+  @media(max-width:860px){.spectral-intro{grid-template-columns:1fr}.spectral-figure{padding:16px}.spectral-intro .card-body{padding-top:8px}}
+  @media(max-width:540px){.spectral-features{grid-template-columns:1fr}.spectral-details{padding:20px 16px}.spectral-metrics>div{padding:12px}}
 </style>
 </head>
 <body>
@@ -237,7 +256,7 @@
   <div class="hero-visual">
     <div class="hero-frame">
       <img src="https://sigmundr6.github.io/images/bubble.gif" alt="Spectral path tracer rendering of a soap bubble showing thin-film interference">
-      <div class="hero-caption"><strong>Spectral Path Tracer</strong>Independent project — thin-film interference, rendered wavelength by wavelength</div>
+      <div class="hero-caption"><strong>Spectral Path Tracer &amp; Thin-Film Dynamics</strong>Original course-team optical demo; expanded in 2026 into a CUDA rendering and bubble-dynamics prototype</div>
     </div>
   </div>
 </header>
@@ -294,18 +313,38 @@
           </div>
         </div>
       </article>
-      <article class="card featured reveal">
-        <div class="thumb"><img src="https://sigmundr6.github.io/images/bubble.gif" alt="Spectral path tracer rendering of iridescent soap bubbles" loading="lazy"></div>
-        <div class="card-body">
-          <div class="tags"><span class="tag">C++</span><span class="tag alt">Independent project</span></div>
-          <h3>Spectral Path Tracer</h3>
-          <p class="desc">Built with a team of four: a high-performance C++ path tracer with global illumination and a flexible, physics-based material system (dielectrics and thin films). Engineered variance reduction via adaptive sampling based on statistical variance and direct light importance sampling (next-event estimation). Developed a photorealistic camera model with depth of field, and implemented a custom spectral thin-film BSDF using procedural Perlin noise to emulate chaotic film thickness and reproduce the iridescent appearance of soap bubbles and oil films.</p>
-          <p class="note">Private repository — access on request.</p>
-          <div class="links">
-            <a class="link-btn" href="https://andvvo.github.io/" target="_blank" rel="noopener">View final report
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7.5 8.5"/></svg></a>
-            <span class="ext">hosted externally</span>
+      <article class="card spectral-showcase reveal" id="spectral-pathtracer">
+        <div class="spectral-intro">
+          <figure class="spectral-figure">
+            <img src="https://sigmundr6.github.io/images/bubble.gif" alt="Iridescent soap bubbles rendered with the original spectral thin-film path tracer" loading="lazy">
+            <figcaption>Original spectral thin-film interference demonstration (2025).</figcaption>
+          </figure>
+          <div class="card-body">
+            <div class="tags"><span class="tag">C++</span><span class="tag">CUDA</span><span class="tag">Numerical simulation</span><span class="tag alt">2025–2026</span></div>
+            <h3>CUDA Spectral Path Tracer &amp; Thin-Film Dynamics</h3>
+            <p class="desc">From a physically based Monte Carlo renderer to a GPU-accelerated prototype for the optical appearance and dynamics of soap films. The project began as a four-person UC Berkeley CS 184 final project in 2025; my subsequent independent extension in 2026 explores spectral rendering, thin-film fluid transport, evolving geometry, and performance engineering.</p>
+            <p class="desc">The original renderer features global illumination, dielectric and thin-film materials, statistical adaptive sampling, direct-light importance sampling and a depth-of-field camera. A custom wavelength-dependent thin-film BSDF with procedural thickness variation produces the characteristic iridescence of soap bubbles and oil films.</p>
+            <div class="links">
+              <a class="link-btn" href="https://andvvo.github.io/" target="_blank" rel="noopener">Original team final report
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7.5 8.5"/></svg></a>
+            </div>
           </div>
+        </div>
+        <div class="spectral-details">
+          <h4>Post-course extension</h4>
+          <div class="spectral-features">
+            <div><h5>Wavelength-resolved light transport</h5><p>CUDA spectral transport samples 40 wavelength bands from 385–775 nm, supporting native spectral data and thin-film optical thickness. A GPU backend traces sphere and triangle geometry, with a runtime-compiled kernel and optional per-pixel spectra.</p></div>
+            <div><h5>Geometry &amp; film evolution</h5><p>Depth-integrated film transport on a cubed-sphere grid, deformable triangular shells, surface tension and adaptive remeshing with volume projection and conservative liquid and surfactant transfer. The rupture model uses fast marching and local puncture refinement to propagate an opening through the film.</p></div>
+            <div><h5>Rupture, droplets &amp; animation</h5><p>Approximate rim formation, shedding, recoil, ambient drag and pressure-discharge experiments extend the static optical effect into time-dependent scenes. Each bubble can have an independent puncture time and direction; the remaining liquid can coalesce into a final drop that falls and comes to rest on a room surface.</p></div>
+            <div><h5>Performance &amp; validation</h5><p>Surface-area-heuristic BVH traversal, near-child-first intersection, adaptive sample batching and persistent PTX shader caching reduce rendering overhead. Python regression and comparison scripts check conservation, mesh quality, analytical reference cases, deterministic sampling across launch sizes and timing by stage.</p></div>
+          </div>
+          <h4>Measured GPU performance</h4>
+          <div class="spectral-metrics">
+            <div><strong>12.5×</strong><span>faster tracing</span><small>2.38 s → 0.19 s</small></div>
+            <div><strong>7.1×</strong><span>faster end-to-end</span><small>3.48 s → 0.49 s</small></div>
+          </div>
+          <p class="spectral-caption">Same 512 × 512 full-rupture scene, 800 samples, at 1.8 ms simulated time; RTX 5080, three-run comparison with a warm shader cache. At 1024 × 1024 the corresponding tracing time was 8.86 s → 0.54 s and whole-run time 10.08 s → 0.94 s. First-time compilation adds approximately 0.8 s. These are specific benchmark workloads, not general CPU-to-GPU speedup claims.</p>
+          <p class="spectral-caption"><strong>Scope:</strong> A research and rendering prototype, developed iteratively with AI-assisted implementation and regression testing. Conservation and analytical checks validate selected numerical properties; the model is not a fully coupled 3D Navier–Stokes solver or calibrated against experimental high-speed footage. Private source repositories remain available on request.</p>
         </div>
       </article>
     </div>
