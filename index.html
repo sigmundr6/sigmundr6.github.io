@@ -227,6 +227,13 @@
   .optics-stack{display:grid;gap:15px;min-width:0}
   @media(max-width:860px){.render-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.optics-grid{grid-template-columns:1fr}}
   @media(max-width:540px){.render-grid{grid-template-columns:1fr}}
+
+  .optics-metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
+  .optics-metrics strong{font-size:clamp(1.4rem,2.5vw,2.05rem)}
+  .optical-study-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:18px 0 24px;align-items:start}
+  .optical-study-grid .optical-wide{grid-column:1/-1}
+  #optical-design-study{scroll-margin-top:92px}
+  @media(max-width:740px){.optics-metrics{grid-template-columns:1fr}.optical-study-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -372,10 +379,27 @@
           <div class="render-grid optics-grid">
             <figure class="render-card "><a href="images/spectral/antireflective-lenses.png" target="_blank" rel="noopener"><img src="images/spectral/antireflective-lenses.png" alt="Antireflection coating comparison" loading="lazy"></a><figcaption><strong>Antireflection coating comparison</strong><span>Uncoated glass, a single MgF₂ film and a fitted four-layer silica/tantala coating under four viewing angles.</span></figcaption></figure>
             <div class="optics-stack">
-            <figure class="render-card "><a href="images/spectral/binocular-view.png" target="_blank" rel="noopener"><img src="images/spectral/binocular-view.png" alt="Roof-prism binocular view" loading="lazy"></a><figcaption><strong>Roof-prism binocular view</strong><span>Comparison of the unaided scene with modeled uncoated and coated lenses and prisms.</span></figcaption></figure>
+            <figure class="render-card "><a href="images/spectral/binocular-view.png?v=20261223" target="_blank" rel="noopener"><img src="images/spectral/binocular-view.png?v=20261223" alt="Roof-prism binocular view" loading="lazy"></a><figcaption><strong>Roof-prism binocular view</strong><span>Comparison of the unaided scene with modeled uncoated and coated lenses and prisms.</span></figcaption></figure>
             <figure class="render-card "><a href="images/spectral/binocular-chart.png" target="_blank" rel="noopener"><img src="images/spectral/binocular-chart.png" alt="Roof phase correction" loading="lazy"></a><figcaption><strong>Roof phase correction</strong><span>Simulated central-field resolution chart before and after phase correction; polarization/diffraction analysis is separate from GPU intensity transport.</span></figcaption></figure>
             </div>
           </div>
+          
+          <h4 id="optical-design-study">Optical design study · Porro vs. roof prisms</h4>
+          <p class="spectral-caption gallery-lede">The instrument model was extended to compare 8×25 roof-prism and Porro-prism barrels with interchangeable eyepieces, field flatteners and a low-dispersion objective. Numerical ray tracing explores glass dispersion, wavelength-dependent transmission, exit-pupil geometry, stray light and distortion. A separate double-precision reference computes polarization and absorption, complementing the GPU renderer's unpolarized intensity results.</p>
+          <div class="spectral-metrics optics-metrics">
+            <div><strong>54.6% → 91.9%</strong><span>Mean optical transmission</span><small>Uncoated vs. four-layer coatings, 400–700 nm</small></div>
+            <div><strong>1.78 → 0.05 D</strong><span>Axial chromatic focus error</span><small>97% reduction at 420 nm relative to 550 nm</small></div>
+            <div><strong>+11.2% → −0.5%</strong><span>Tangent magnification distortion</span><small>Original vs. field flattener, 3° vs. 0.1°</small></div>
+          </div>
+          <p class="spectral-caption gallery-lede" style="margin-top:12px">Transmission includes calculated surface reflection and bulk glass absorption; focus error and distortion are reference-ray-trace calculations for modeled lens prescriptions.</p>
+          <div class="optical-study-grid">
+            <figure class="render-card optical-wide"><a href="images/spectral/porro-layout.png" target="_blank" rel="noopener"><img src="images/spectral/porro-layout.png" alt="Porro prism geometry" loading="lazy"></a><figcaption><strong>Porro prism geometry</strong><span>On-axis and 2° off-axis rays traced through the objective, paired prisms and eyepiece.</span></figcaption></figure>
+            <figure class="render-card "><a href="images/spectral/transmission-coatings.png" target="_blank" rel="noopener"><img src="images/spectral/transmission-coatings.png" alt="Transmission by wavelength" loading="lazy"></a><figcaption><strong>Transmission by wavelength</strong><span>The modeled four-layer broadband coating transmits 91.9% on average, compared with 85.3% for MgF₂ and 54.6% uncoated.</span></figcaption></figure>
+            <figure class="render-card "><a href="images/spectral/fringing-colour.png" target="_blank" rel="noopener"><img src="images/spectral/fringing-colour.png" alt="Chromatic aberration curves" loading="lazy"></a><figcaption><strong>Chromatic aberration curves</strong><span>An air-spaced low-dispersion crown/flint objective reduces axial violet focus error; residual lateral chromatic aberration remains off axis.</span></figcaption></figure>
+            <figure class="render-card optical-wide"><a href="images/spectral/fringing-branches.png" target="_blank" rel="noopener"><img src="images/spectral/fringing-branches.png" alt="Purple fringing on high-contrast edges" loading="lazy"></a><figcaption><strong>Purple fringing on high-contrast edges</strong><span>Simulated twigs at 0°, 1.5° and 2.8° show the effects of the eyepiece, flattener and low-dispersion objective. The sky is deliberately overexposed to reveal fringes.</span></figcaption></figure>
+            <figure class="render-card optical-wide"><a href="images/spectral/pincushion-grid.png" target="_blank" rel="noopener"><img src="images/spectral/pincushion-grid.png" alt="Pincushion distortion" loading="lazy"></a><figcaption><strong>Pincushion distortion</strong><span>A straight grid through the original, flattened and low-dispersion designs illustrates how the flattener reduces distortion.</span></figcaption></figure>
+          </div>
+          <p class="spectral-caption" style="margin-bottom:28px"><strong>Trade-offs:</strong> the low-dispersion objective (N-FK51A/N-KZFS2) and refitted eyepiece improve on-axis colour and edge sharpness, but lateral colour remains off-axis, the extreme edge is dimmer and yellowish, and manufacturing tolerances and the eye's own chromatic aberration are not modeled. These are simulated optical prescriptions, not a physical instrument.</p>
           <p class="spectral-caption" style="margin-bottom:28px">Original 2025 classroom rendering: <a href="images/bubble.gif" target="_blank" rel="noopener">view the original animation</a>.</p>
           <h4>Measured GPU performance</h4>
           <div class="spectral-metrics">
