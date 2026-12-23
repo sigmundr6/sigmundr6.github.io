@@ -213,6 +213,20 @@
   .spectral-metrics span{font-weight:600;color:var(--text);margin:5px 0}
   @media(max-width:860px){.spectral-intro{grid-template-columns:1fr}.spectral-figure{padding:16px}.spectral-intro .card-body{padding-top:8px}}
   @media(max-width:540px){.spectral-features{grid-template-columns:1fr}.spectral-details{padding:20px 16px}.spectral-metrics>div{padding:12px}}
+
+  .gallery-lede{margin:0 0 16px}
+  .render-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:0 0 30px;align-items:start}
+  .render-card{margin:0;min-width:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.022)}
+  .render-card a{display:block}
+  .render-card img,.render-card video{display:block;width:100%;height:auto;background:#080a0e;object-fit:contain}
+  .render-grid:not(.optics-grid) .render-card img{aspect-ratio:4/3}
+  .render-card video{aspect-ratio:4/3}
+  .render-card figcaption{padding:12px 14px;font-size:.84rem;color:var(--muted);line-height:1.55}
+  .render-card figcaption strong{display:block;font-size:.9rem;color:var(--text);margin-bottom:5px}
+  .optics-grid{grid-template-columns:1fr 1.35fr;align-items:start}
+  .optics-stack{display:grid;gap:15px;min-width:0}
+  @media(max-width:860px){.render-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.optics-grid{grid-template-columns:1fr}}
+  @media(max-width:540px){.render-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -316,14 +330,14 @@
       <article class="card spectral-showcase reveal" id="spectral-pathtracer">
         <div class="spectral-intro">
           <figure class="spectral-figure">
-            <img src="https://sigmundr6.github.io/images/bubble.gif" alt="Iridescent soap bubbles rendered with the original spectral thin-film path tracer" loading="lazy">
-            <figcaption>Original spectral thin-film interference demonstration (2025).</figcaption>
+            <img src="images/spectral/sunlit-bubble.png" alt="Sunlit soap bubble with swirling spectral interference colours" loading="lazy">
+            <figcaption>2026 extension: spectral film colours and swirling drainage in direct sunlight.</figcaption>
           </figure>
           <div class="card-body">
             <div class="tags"><span class="tag">C++</span><span class="tag">CUDA</span><span class="tag">Numerical simulation</span><span class="tag alt">2025–2026</span></div>
             <h3>CUDA Spectral Path Tracer &amp; Thin-Film Dynamics</h3>
             <p class="desc">From a physically based Monte Carlo renderer to a GPU-accelerated prototype for the optical appearance and dynamics of soap films. The project began as a four-person UC Berkeley CS 184 final project in 2025; my subsequent independent extension in 2026 explores spectral rendering, thin-film fluid transport, evolving geometry, and performance engineering.</p>
-            <p class="desc">The original renderer features global illumination, dielectric and thin-film materials, statistical adaptive sampling, direct-light importance sampling and a depth-of-field camera. A custom wavelength-dependent thin-film BSDF with procedural thickness variation produces the characteristic iridescence of soap bubbles and oil films.</p>
+            <p class="desc">The original renderer features global illumination, dielectric and thin-film materials, statistical adaptive sampling, direct-light importance sampling and a depth-of-field camera. A custom thin-film BSDF evaluated in RGB with procedural thickness variation produces the characteristic iridescence of soap bubbles and oil films.</p>
             <div class="links">
               <a class="link-btn" href="https://andvvo.github.io/" target="_blank" rel="noopener">Original team final report
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7.5 8.5"/></svg></a>
@@ -341,16 +355,38 @@
           <h4>Optical materials &amp; instruments</h4>
           <div class="spectral-features">
             <div><h5>Multilayer antireflection coatings</h5><p>Extended the shared spectral material model to stacks of up to eight lossless dielectric films. A transfer-matrix reference evaluates wavelength- and angle-dependent reflectance for bare BK7, magnesium fluoride and fitted silica–tantala coatings. Render comparisons visualize residual reflection colour, glare and transmission on glass and curved lenses.</p></div>
-            <div><h5>Roof-prism binocular optics</h5><p>A separate optical-instrument extension traces a model 8×30 binocular barrel with dispersive glass, spherical lens caps, prism faces and coated interfaces. Double-precision reference ray tracing follows optical path length and complex electric-field transformations to study polarization and phase correction at the roof. The spectral CUDA renderer computes unpolarized intensity; phase and diffraction are evaluated separately and applied as a central-field, wavelength-dependent blur.</p></div>
+            <div><h5>Roof-prism binocular optics</h5><p>A separate optical-instrument extension traces a model 8×25 binocular barrel with dispersive glass, spherical lens caps, prism faces and coated interfaces. Double-precision reference ray tracing follows optical path length and complex electric-field transformations to study polarization and phase correction at the roof. The spectral CUDA renderer computes unpolarized intensity; phase and diffraction are evaluated separately and applied as a central-field, wavelength-dependent blur.</p></div>
           </div>
           <p class="spectral-caption" style="margin-bottom:28px">These are computational optics studies and fitted example prescriptions, not commercial instrument designs or experimentally measured optical performance.</p>
+          <h4>Selected rendering results · 2026</h4>
+          <p class="spectral-caption gallery-lede">Actual outputs from the extended renderer on an RTX 5080. Open a still for its full resolution; play the simulations to see how the film evolves.</p>
+          <div class="render-grid">
+            <figure class="render-card"><video controls muted playsinline preload="metadata" aria-label="Four bubbles, staggered rupture" src="images/spectral/four-bubbles-popping.mp4"></video><figcaption><strong>Four bubbles, staggered rupture</strong><span>A Cornell-box scene: each bubble bursts at its own location and time, shown in slow motion.</span></figcaption></figure>
+            <figure class="render-card"><video controls muted playsinline preload="metadata" aria-label="Rupture in close-up" src="images/spectral/popping-close-up.mp4"></video><figcaption><strong>Rupture in close-up</strong><span>The opening grows and the remaining film retracts, collecting liquid into the rim.</span></figcaption></figure>
+            <figure class="render-card"><video controls muted playsinline preload="metadata" aria-label="Final liquid drop" src="images/spectral/last-drop.mp4"></video><figcaption><strong>Final liquid drop</strong><span>The residual liquid coalesces after rupture, falls under gravity, and lands.</span></figcaption></figure>
+            <figure class="render-card "><a href="images/spectral/lucy-soap-film.png" target="_blank" rel="noopener"><img src="images/spectral/lucy-soap-film.png" alt="Iridescent soap-film statue" loading="lazy"></a><figcaption><strong>Iridescent soap-film statue</strong><span>A thin-film material applied to a complex closed mesh; an artistic demonstration rather than a physically supported film shape.</span></figcaption></figure>
+            <figure class="render-card "><a href="images/spectral/rough-films-and-metals.png" target="_blank" rel="noopener"><img src="images/spectral/rough-films-and-metals.png" alt="Rough films and metals" loading="lazy"></a><figcaption><strong>Rough films and metals</strong><span>Surface roughness, coated frosted glass, semitransparent metallic films and heat-tinted titanium.</span></figcaption></figure>
+            <figure class="render-card "><a href="images/spectral/petrol-puddle.png" target="_blank" rel="noopener"><img src="images/spectral/petrol-puddle.png" alt="Petrol on water" loading="lazy"></a><figcaption><strong>Petrol on water</strong><span>Angle- and thickness-dependent interference through a layered dielectric interface.</span></figcaption></figure>
+          </div>
+          <h4>Computational optics results</h4>
+          <div class="render-grid optics-grid">
+            <figure class="render-card "><a href="images/spectral/antireflective-lenses.png" target="_blank" rel="noopener"><img src="images/spectral/antireflective-lenses.png" alt="Antireflection coating comparison" loading="lazy"></a><figcaption><strong>Antireflection coating comparison</strong><span>Uncoated glass, a single MgF₂ film and a fitted four-layer silica/tantala coating under four viewing angles.</span></figcaption></figure>
+            <div class="optics-stack">
+            <figure class="render-card "><a href="images/spectral/binocular-view.png" target="_blank" rel="noopener"><img src="images/spectral/binocular-view.png" alt="Roof-prism binocular view" loading="lazy"></a><figcaption><strong>Roof-prism binocular view</strong><span>Comparison of the unaided scene with modeled uncoated and coated lenses and prisms.</span></figcaption></figure>
+            <figure class="render-card "><a href="images/spectral/binocular-chart.png" target="_blank" rel="noopener"><img src="images/spectral/binocular-chart.png" alt="Roof phase correction" loading="lazy"></a><figcaption><strong>Roof phase correction</strong><span>Simulated central-field resolution chart before and after phase correction; polarization/diffraction analysis is separate from GPU intensity transport.</span></figcaption></figure>
+            </div>
+          </div>
+          <p class="spectral-caption" style="margin-bottom:28px">Original 2025 classroom rendering: <a href="images/bubble.gif" target="_blank" rel="noopener">view the original animation</a>.</p>
           <h4>Measured GPU performance</h4>
           <div class="spectral-metrics">
+            <div><strong>88–152×</strong><span>CPU → GPU tracing</span><small>Three matched RGB workloads</small></div>
+            <div><strong>15–57×</strong><span>CPU → GPU whole run</span><small>Same RGB views and sample counts</small></div>
             <div><strong>12.5×</strong><span>faster tracing</span><small>2.38 s → 0.19 s</small></div>
             <div><strong>7.1×</strong><span>faster end-to-end</span><small>3.48 s → 0.49 s</small></div>
           </div>
-          <p class="spectral-caption">Same 512 × 512 full-rupture scene, 800 samples, at 1.8 ms simulated time; RTX 5080, three-run comparison with a warm shader cache. At 1024 × 1024 the corresponding tracing time was 8.86 s → 0.54 s and whole-run time 10.08 s → 0.94 s. First-time compilation adds approximately 0.8 s. These are specific benchmark workloads, not general CPU-to-GPU speedup claims.</p>
-          <p class="spectral-caption"><strong>Scope:</strong> A research and rendering prototype, developed iteratively with AI-assisted implementation and regression testing. Conservation and analytical checks validate selected numerical properties; the model is not a fully coupled 3D Navier–Stokes solver or calibrated against experimental high-speed footage. Private source repositories remain available on request.</p>
+          <p class="spectral-caption">CPU/GPU comparison: original 16-thread Ryzen 7 9800X3D CPU renderer versus RTX 5080 at 480 × 360 in RGB (four bubbles, bunny, dragon). The GPU uses single precision and the CPU double; bubble lighting was also corrected, so the comparison is not a claim of identical images. The original CPU renderer has no full spectral mode.</p>
+          <p class="spectral-caption">GPU optimization comparison: same 512 × 512 full-rupture scene, 800 samples, at 1.8 ms simulated time; RTX 5080, three-run comparison with a warm shader cache. At 1024 × 1024 the corresponding tracing time was 8.86 s → 0.54 s and whole-run time 10.08 s → 0.94 s. First-time compilation adds approximately 0.8 s. These are specific benchmark workloads, not universal speedup claims.</p>
+          <p class="spectral-caption"><strong>Scope:</strong> A research and rendering prototype, developed iteratively with AI-assisted implementation and regression testing. Conservation and analytical checks validate selected numerical properties; the model is not a fully coupled 3D Navier–Stokes solver or calibrated to experimental measurements. A comparison with one high-speed video was close early in rupture but overpredicted late recoil (11% versus about 4% of bubble radius). Private source repositories remain available on request.</p>
         </div>
       </article>
     </div>
