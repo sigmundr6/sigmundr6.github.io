@@ -338,6 +338,12 @@
             <div><h5>Rupture, droplets &amp; animation</h5><p>Approximate rim formation, shedding, recoil, ambient drag and pressure-discharge experiments extend the static optical effect into time-dependent scenes. Each bubble can have an independent puncture time and direction; the remaining liquid can coalesce into a final drop that falls and comes to rest on a room surface.</p></div>
             <div><h5>Performance &amp; validation</h5><p>Surface-area-heuristic BVH traversal, near-child-first intersection, adaptive sample batching and persistent PTX shader caching reduce rendering overhead. Python regression and comparison scripts check conservation, mesh quality, analytical reference cases, deterministic sampling across launch sizes and timing by stage.</p></div>
           </div>
+          <h4>Optical materials &amp; instruments</h4>
+          <div class="spectral-features">
+            <div><h5>Multilayer antireflection coatings</h5><p>Extended the shared spectral material model to stacks of up to eight lossless dielectric films. A transfer-matrix reference evaluates wavelength- and angle-dependent reflectance for bare BK7, magnesium fluoride and fitted silica–tantala coatings. Render comparisons visualize residual reflection colour, glare and transmission on glass and curved lenses.</p></div>
+            <div><h5>Roof-prism binocular optics</h5><p>A separate optical-instrument extension traces a model 8×30 binocular barrel with dispersive glass, spherical lens caps, prism faces and coated interfaces. Double-precision reference ray tracing follows optical path length and complex electric-field transformations to study polarization and phase correction at the roof. The spectral CUDA renderer computes unpolarized intensity; phase and diffraction are evaluated separately and applied as a central-field, wavelength-dependent blur.</p></div>
+          </div>
+          <p class="spectral-caption" style="margin-bottom:28px">These are computational optics studies and fitted example prescriptions, not commercial instrument designs or experimentally measured optical performance.</p>
           <h4>Measured GPU performance</h4>
           <div class="spectral-metrics">
             <div><strong>12.5×</strong><span>faster tracing</span><small>2.38 s → 0.19 s</small></div>
