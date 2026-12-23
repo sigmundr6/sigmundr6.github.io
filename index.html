@@ -199,7 +199,7 @@
   .spectral-showcase{grid-column:1/-1;display:block;transform:none!important}
   .spectral-intro{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:0}
   .spectral-figure{padding:20px;margin:0;min-width:0}
-  .spectral-figure img{width:100%;height:auto;max-height:500px;object-fit:contain;background:#05070b;border:1px solid var(--border);border-radius:12px}
+  .spectral-figure img,.spectral-figure video{width:100%;height:auto;max-height:500px;object-fit:contain;background:#05070b;border:1px solid var(--border);border-radius:12px}
   .spectral-figure figcaption,.spectral-caption{color:var(--muted);font-size:.82rem;line-height:1.6;margin-top:10px}
   .spectral-details{padding:26px 24px;border-top:1px solid var(--border)}
   .spectral-details h4{font-family:var(--font-display);font-size:1.08rem;margin:0 0 14px}
@@ -330,8 +330,8 @@
       <article class="card spectral-showcase reveal" id="spectral-pathtracer">
         <div class="spectral-intro">
           <figure class="spectral-figure">
-            <img src="images/spectral/sunlit-bubble.png" alt="Sunlit soap bubble with swirling spectral interference colours" loading="lazy">
-            <figcaption>2026 extension: spectral film colours and swirling drainage in direct sunlight.</figcaption>
+            <video controls muted playsinline preload="none" poster="images/spectral/sunlit-bubble.png" src="images/spectral/sunlit-bubble.mp4" aria-label="Sunlit soap bubble with swirling spectral interference colours"></video>
+            <figcaption>2026 extension: spectral film colours and swirling flow in direct sunlight. Press play for the ten-second animation.</figcaption>
           </figure>
           <div class="card-body">
             <div class="tags"><span class="tag">C++</span><span class="tag">CUDA</span><span class="tag">Numerical simulation</span><span class="tag alt">2025–2026</span></div>
