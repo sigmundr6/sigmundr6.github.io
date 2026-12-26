@@ -65,5 +65,23 @@ details p{max-width:70ch;margin:.5em 0}
 </details>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="geometry.js"></script><script src="optics.js"></script><script src="app.js"></script>
+<script src="geometry.js"></script><script src="optics.js"></script>
+<script>
+(function () {
+  // The original demo uses two WebGL contexts. Offer its real preview on browsers
+  // that cannot initialize the graphics pipeline, rather than leaving a loading screen.
+  window.addEventListener('error', function (event) {
+    if (!document.getElementById('wait')) return;
+    if (!/WebGL|THREE|Optics|GEOMETRY|context/i.test(String(event.message || '')) &&
+        !/app\.js|three\.min\.js|optics\.js|geometry\.js/i.test(String(event.filename || ''))) return;
+    const bench = document.getElementById('bench');
+    bench.style.height = 'auto';
+    bench.style.minHeight = '0';
+    bench.innerHTML = '<div style="max-width:1100px;margin:auto;padding:20px 16px;text-align:left"><h1>Binocular collimation bench</h1><p>This browser could not initialize the interactive 3D renderer. Open the demo in a modern browser with WebGL enabled. The screenshot below shows the working bench.</p><img src="preview.png" alt="Preview of the binocular collimation bench" style="display:block;width:100%;height:auto;border-radius:8px;margin-top:16px"><p><a href="../../#optical-design-study" style="color:inherit">Return to the optical design study</a></p></div>';
+    document.querySelector('main').hidden = true;
+    document.querySelector('main').style.display = 'none';
+  });
+})();
+</script>
+<script src="app.js"></script>
 </body></html>
