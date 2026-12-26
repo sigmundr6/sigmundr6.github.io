@@ -182,6 +182,9 @@
   .link-btn svg{width:14px;height:14px}
   .ext{font-size:.78rem;color:var(--faint);font-weight:500}
 
+  #random-walk-dungeon .thumb{display:grid;place-items:center;min-width:0}
+  #compact-cfm-svc,#random-walk-dungeon{scroll-margin-top:92px}
+
   /* ---------- reveal ---------- */
   .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
   .reveal.in{opacity:1;transform:none}
@@ -510,7 +513,7 @@
   <!-- ============ 03 AI / DATA ============ -->
   <section id="ai">
     <div class="sec-head reveal">
-      <span class="sec-num">03</span><h2>AI / Data</h2><span class="sec-rule"></span><span class="sec-count">4 projects</span>
+      <span class="sec-num">03</span><h2>AI / Data</h2><span class="sec-rule"></span><span class="sec-count">5 projects</span>
     </div>
     <div class="grid">
       <article class="card reveal">
@@ -553,8 +556,11 @@
         </svg></div>
         <div class="card-body">
           <div class="tags"><span class="tag">PyTorch</span><span class="tag alt">Diffusion Audio · 2026</span></div>
-          <h3>CFM-SVC: Diffusion-Based Audio Processing Pipeline</h3>
+          <h3>CFM-SVC: Flow-Matching Audio Processing</h3>
           <p class="desc">Built two flow-matching singing voice conversion systems. V1 trains a Diffusion Transformer from scratch on 1024-dim DAC codec latents (~82M params); V2 adapts a frozen pretrained F5-TTS with rank-16 LoRA injected into every attention projection plus a conditioning adapter, cutting trainable parameters 89% to ~5M. Conditioning fuses Whisper PPG, HuBERT embeddings, CREPE pitch tracks, and speaker d-vectors; a two-stage protocol first trains on multi-speaker singing, then fine-tunes only the speaker projection on the target's speech clips — no singing required. Inference runs Euler ODE sampling through a frozen Vocos vocoder, with a Gradio demo and SLURM training scripts.</p>
+          <p class="desc" id="compact-cfm-svc"><strong>Compact model (December 2026).</strong> Extended the project with a six-layer flow-matching DiT producing 128-band, 44.1 kHz log-mel spectrograms from aligned HuBERT-soft content, pitch and singer embeddings, with BigVGAN reconstruction. On held-out songs, a linear classifier identified the source singer in 201/206 clips, revealing identity leakage in the content features. Voice-shift augmentation raised nearest-target-singer matches from 33/48 to 38/48; stronger guidance reached 42/48 but was rejected after listening because it degraded naturalness.</p>
+          <p class="desc"><strong>Evaluation &amp; next steps.</strong> Against Seed-VC, the compact model measured 11.7 versus 13.6 cents pitch error and 0.96 versus 0.89 content similarity, but Seed-VC performed better in voice identity and a small, single-listener blind test. Pitch/content extractors may favour the compact model. A roughly 122-hour speech-and-singing base dataset is being prepared with two target singers held out entirely; selective adaptation is implemented but not yet evaluated.</p>
+          <p class="note">Research prototype; benchmark results are descriptive, and do not establish overall superiority or unseen-voice generalization.</p>
         </div>
       </article>
       <article class="card reveal">
@@ -573,6 +579,46 @@
           <h3>WordNet Visualizer</h3>
           <p class="desc">Parsed large synonym–hyponym CSV datasets (400 MiB+) and constructed directed word graphs with efficient BFS traversal and pruning. Generated interactive HTML visualizations for exploring lexical relationships.</p>
           <p class="note">Private repository — access on request.</p>
+        </div>
+      </article>
+      <article class="card featured reveal" id="random-walk-dungeon">
+        <div class="thumb"><svg class="ph" viewBox="0 0 800 500" role="img" aria-label="Illustration of matched full-size dungeon evaluation: greedy baseline 100 percent, search-trained policy without search 131.5 percent, with look-ahead 141.1 percent">
+          <defs>
+            <linearGradient id="g-rwd" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#8b7cf6"/><stop offset="1" stop-color="#4fd1c5"/>
+            </linearGradient>
+            <pattern id="p-rwd" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M40 0H0V40" fill="none" stroke="#273141" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="800" height="500" fill="#0b0f18"/>
+          <rect width="800" height="500" fill="url(#p-rwd)" opacity=".4"/>
+          <g font-family="Inter,Arial,sans-serif" fill="#eceff5">
+            <text x="48" y="58" font-size="26" font-weight="700">Planning + learned policy</text>
+            <text x="48" y="96" font-size="17" fill="#9aa4b5">Normalized simulator score · 200 held-out full-size maps</text>
+            <text x="48" y="154" font-size="20">Greedy baseline</text>
+            <rect x="48" y="166" width="440" height="34" rx="7" fill="#596175"/>
+            <text x="505" y="190" font-size="21">100%</text>
+            <text x="48" y="246" font-size="20">Search-trained network · no search</text>
+            <rect x="48" y="258" width="578.6" height="34" rx="7" fill="#8b7cf6"/>
+            <text x="644" y="282" font-size="21">131.5%</text>
+            <text x="48" y="338" font-size="20">Search-trained network · look-ahead</text>
+            <rect x="48" y="350" width="620.84" height="34" rx="7" fill="url(#g-rwd)"/>
+            <text x="679" y="374" font-size="21" fill="#4fd1c5" font-weight="700">141.1%</text>
+            <text x="48" y="445" font-size="18" fill="#9aa4b5">Four look-aheads per decision; same-map greedy reference.</text>
+          </g>
+        </svg></div>
+        <div class="card-body">
+          <div class="tags"><span class="tag">C++20 · Python</span><span class="tag">PyTorch</span><span class="tag alt">RL · Optimization · 2026</span></div>
+          <h3>Random Walk Dungeon: Hybrid Planning &amp; Reinforcement Learning</h3>
+          <p class="desc">Independent project, distinct from the Java game below: a deterministic, procedurally generated environment for constrained resource allocation and path planning. The C++ headless simulator exposes multithreaded batches to Python. An exact search with dominance and shortest-path pruning provides small-map reference solutions; PPO learns decisions, while deterministic routing handles feasible paths.</p>
+          <p class="desc">Expert iteration and Gumbel AlphaZero-style look-ahead improved performance on 200 unseen 80×55 maps: the search-trained policy reached <strong>141.1% of the same-map greedy score</strong> with four look-aheads, versus 131.5% without search. Both search-enabled policies matched the exact solver’s aggregate score on 1,000 tiny maps.</p>
+          <p class="desc"><strong>Resource purchasing extension.</strong> Added shops exchanging gold for time or health, with prices and finite stock. In separate paired evaluations, look-ahead policies gained 4.7% (200 full-size maps) and 14.7% (300 tight-time maps) when buying was available. Visible shops with purchasing disabled changed average scores by at most 0.3%. Search latency is a trade-off: around 1.7 s per decision on full-size shop maps (single game, RTX 5080).</p>
+          <p class="note">Simulator benchmarks on held-out seeds, not production or real-world savings; the shop and greedy-baseline comparisons are separate.</p>
+          <div class="links">
+            <a class="link-btn" href="https://github.com/sigmundr6/random-walk-dungeon" target="_blank" rel="noopener">View source &amp; experiments
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h9m0 0L8.5 4.5M12 8l-3.5 3.5M5 3h8v10H5"/></svg></a>
+          </div>
         </div>
       </article>
     </div>
