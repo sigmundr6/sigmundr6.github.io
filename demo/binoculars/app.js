@@ -2,12 +2,14 @@
 const O = Optics, $ = id => document.getElementById(id), T = THREE;
 // Everything on screen is from the viewer's side: right and up are positive. The viewer's left eye uses the +x barrel.
 const SIDE = { left: 1, right: -1 }, zero = () => ({ side:0, up:0, turn:0, pside:0, pup:0, ox:0, oy:0 });
-const NAMES = { p40: 'Porro 8×40', porro: 'Porro 8×25', roof: 'Roof 8×25' };
+const MODELS = { porro: ['Porro','8×25'], p40: ['Porro','8×40'], rev: ['Reverse Porro','8×25'], rev40: ['Reverse Porro','8×40'], roof: ['Schmidt-Pechan','8×25'], roof40: ['Schmidt-Pechan','8×40'], ak: ['Abbe-Koenig','8×25'], ak40: ['Abbe-Koenig','8×40'] };
+const pick = (type, size) => Object.keys(MODELS).find(k => MODELS[k][0] === type && MODELS[k][1] === size);
+const roof = s => s.design.startsWith('roof'), block = () => S.design.startsWith('ak'), angle = () => Math.acos(S.ipd/(2*O.MODEL[S.design].R));
 const PRESETS = {
   'Knocked barrel': s => { Object.assign(s.err.left, { side:3, up:2 }); Object.assign(s.err.right, { side:-2, up:-1 }); },
-  'Turned prism': s => { s.err.right.turn = s.design === 'roof' ? 4 : 10; },
+  'Turned prism': s => { s.err.right.turn = roof(s) ? 4 : 10; },
   'Shifted objective': s => { Object.assign(s.err.left, { ox:.09, oy:-.06 }); },
-  'Dropped': s => { Object.assign(s.err.left, { side:-4, up:3, turn: s.design === 'roof' ? 3 : 7, pside:2, oy:.05 }); Object.assign(s.err.right, { side:2, up:-3, ox:-.04 }); },
+  'Dropped': s => { Object.assign(s.err.left, { side:-4, up:3, turn: roof(s) ? 3 : 7, pside:2, oy:.05 }); Object.assign(s.err.right, { side:2, up:-3, ox:-.04 }); },
 };
 const fresh = () => ({ design:'p40', shell:'glass', ipd:64, side:'left', trimmed:false, err:{ left:zero(), right:zero() } });
 let S = fresh(); PRESETS['Knocked barrel'](S);
@@ -67,16 +69,17 @@ function drawBarrel(side, B) {
   const pos = new Float32Array(B.tris.flatMap(t => t.pts.flat())), pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pos,3)); pg.computeVertexNormals();
   hold.add(new T.Mesh(pg, mat.prism), new T.LineSegments(new T.EdgesGeometry(pg, 12), mat.edge));
   const seg = [], z0 = 45*B.scale;
-  for (const x of [-10.5,-7,-3.5,3.5,7,10.5]) { const a = 23*O.DEG, r = O.trace(B, [B.obj[0]+x*B.scale*Math.cos(a), B.obj[1]+side*x*B.scale*Math.sin(a), z0], [0,0,-1], 60*B.scale); for (let i = 1; i < r.path.length; i++) seg.push(...r.path[i-1], ...r.path[i]); }
+  for (const x of [-10.5,-7,-3.5,3.5,7,10.5]) { const a = B.clock, r = O.trace(B, [B.obj[0]+x*B.scale*Math.cos(a), B.obj[1]+side*x*B.scale*Math.sin(a), z0], [0,0,-1], 60*B.scale); for (let i = 1; i < r.path.length; i++) seg.push(...r.path[i-1], ...r.path[i]); }
   const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.BufferAttribute(new Float32Array(seg),3)); const rays = new T.LineSegments(rg, mat.ray); rays.renderOrder = 9; hold.add(rays);
   grp.add(hold);
 }
 const ghost = new T.MeshStandardMaterial({ color:'#b79ac6', roughness:.5, transparent:true, opacity:.13, side:T.DoubleSide, depthWrite:false });
-function pose() { const th = Math.acos(S.ipd/(2*O.R)); arms[1].rotation.z = -th; arms[-1].rotation.z = th; paint(); }
+function pose() { const th = angle(); arms[1].rotation.z = -th; arms[-1].rotation.z = th; paint(); }
 const orbit = { a:2.62, e:.52, d:1 };
+const FRAME = { porro:[235,-30,-66], p40:[330,-38,-88], rev:[265,-8,-66], rev40:[400,-14,-104], roof:[250,-26,-80], roof40:[390,-34,-128], ak:[310,-30,-100], ak40:[490,-40,-160] }; // size, height and depth of the middle
 function paint() {
   const w = $('bench').clientWidth, h = $('bench').clientHeight; gl.setSize(w,h,false); cam.aspect = w/h; cam.updateProjectionMatrix();
-  const big = S.design === 'p40', len = big ? 330 : 235, c = new T.Vector3(0, big ? -38 : -30, big ? -88 : -66), need = Math.max(1, 1.35/cam.aspect);
+  const [len, cy, cz] = FRAME[S.design], c = new T.Vector3(0, cy, cz), need = Math.max(1, 1.35/cam.aspect);
   const r = len*1.5*need*orbit.d, ce = Math.cos(orbit.e);
   cam.position.set(c.x+r*ce*Math.sin(orbit.a), c.y+r*Math.sin(orbit.e), c.z+r*ce*Math.cos(orbit.a)); cam.lookAt(c);
   gl.render(scene, cam);
@@ -99,7 +102,7 @@ const view = { left:eyeMesh(1), right:eyeMesh(1) }, flat = new T.OrthographicCam
 /* The map is worked out in the neutral frame, so turn the scene and the result with the hinge. */
 const maps = {};
 function eyeUpdate(name) {
-  const f = maps[name], side = SIDE[name], th = -side*Math.acos(S.ipd/(2*O.R)), c = Math.cos(th), s = Math.sin(th), n = GRID+1, p = view[name].o.geometry.attributes.position;
+  const f = maps[name], side = SIDE[name], th = -side*angle(), c = Math.cos(th), s = Math.sin(th), n = GRID+1, p = view[name].o.geometry.attributes.position;
   view[name].o.visible = !!f; if (!f) return;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const u = REACH*(2*i/GRID-1), v = REACH*(2*j/GRID-1), q = f(c*u+s*v, -s*u+c*v), x = c*q[0]-s*q[1], y = s*q[0]+c*q[1];
@@ -121,7 +124,7 @@ function measure(tr) {
   return o;
 }
 function mismatch(m) {
-  if (!m.left.axis || !m.right.axis) return null; const th = Math.acos(S.ipd/(2*O.R));
+  if (!m.left.axis || !m.right.axis) return null; const th = angle();
   const l = rotv(m.left.axis, -th), r = rotv(m.right.axis, th), d = [r[0]-l[0], r[1]-l[1]];
   return { h:d[0], v:d[1], all:Math.hypot(...d), lean:m.right.lean-m.left.lean };
 }
@@ -144,15 +147,18 @@ function spacing(failed) {
     : !off && !leaning ? (S.trimmed ? 'Both barrels now point along the hinge, so the images stay together at every eye spacing.' : 'The barrels are in line, and both eyes see the same picture.')
     : S.trimmed && leaning ? `The images meet in the centre, but one still leans by ${A(m.lean)}. Tilting a barrel can’t turn its image. The prism itself has to be set straight. A lean this small is hard to spot in the drawing, so go by the number.`
     : `The two images are ${A(m.all)} apart${leaning ? `, and one leans by ${A(m.lean)}` : ''}. Look at the lighthouse in the middle view, then press Collimate.`;
+  if (block() && (S.err.left.turn || S.err.right.turn)) $('say').textContent += ' This prism is one solid block, so turning it shifts the image but doesn’t make it lean.';
+  document.querySelectorAll('#sliders legend')[1].textContent = block() ? 'Prism' : 'Second prism';
   $('ipd-o').textContent = S.ipd+' mm'; $('go').disabled = false; $('undo').hidden = !S.trimmed;
 }
 
 /* ---------- controls ---------- */
 const FIELDS = [['The whole barrel', [['side','Tilt sideways',10,.5,'′'],['up','Tilt up',10,.5,'′']]], ['Second prism', [['turn','Turn',10,.5,'′'],['pside','Tilt sideways',10,.5,'′'],['pup','Tilt up',10,.5,'′']]], ['Objective lens', [['ox','Shift right',.1,.01,' mm'],['oy','Shift up',.1,.01,' mm']]]];
 const seg = (id, items, get, set) => { $(id).innerHTML = items.map(([v,l]) => `<button id="${id}-${v.replace(/\W/g,'')}" data-v="${v}">${l}</button>`).join(''); $(id).onclick = e => { const v = e.target.dataset?.v; if (v) { set(v); sync(); } }; return () => { for (const b of $(id).children) if (get) b.setAttribute('aria-pressed', get() === b.dataset.v); }; };
-const fits = () => { for (const n of ['left','right']) for (const k of ['turn','pside','pup']) if (S.design === 'roof') S.err[n][k] = Math.max(-4, Math.min(4, S.err[n][k])); };
+const fits = () => { for (const n of ['left','right']) for (const k of ['turn','pside','pup']) if (roof(S)) S.err[n][k] = Math.max(-4, Math.min(4, S.err[n][k])); };
 const segs = [
-  seg('design', Object.entries(NAMES), () => S.design, v => { S.design = v; fits(); rebuild(); }),
+  seg('type', ['Porro','Reverse Porro','Schmidt-Pechan','Abbe-Koenig'].map(k => [k,k]), () => MODELS[S.design][0], v => { S.design = pick(v, MODELS[S.design][1]); fits(); rebuild(); }),
+  seg('size', ['8×25','8×40'].map(k => [k,k]), () => MODELS[S.design][1], v => { S.design = pick(MODELS[S.design][0], v); rebuild(); }),
   seg('shell', [['glass','See-through'],['solid','Solid'],['off','Glass only']], () => S.shell, v => { S.shell = v; rebuild(); }),
   seg('preset', Object.keys(PRESETS).map(k => [k,k]), null, v => { S.err = { left:zero(), right:zero() }; S.trimmed = false; PRESETS[v](S); if (v === 'Turned prism') S.side = 'right'; else S.side = 'left'; rebuild(); }),
   seg('side', [['left','Left barrel'],['right','Right barrel']], () => S.side, v => { S.side = v; }),
@@ -161,7 +167,7 @@ $('sliders').innerHTML = FIELDS.map(([t, f]) => `<fieldset><legend>${t}</legend>
 let queued = false; const soon = f => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; f(); }); };
 function sync() {
   segs.forEach(f => f()); $('ipd').value = S.ipd;
-  for (const [, f] of FIELDS) for (const [k,,m,,u] of f) { const i = $('e-'+k), lim = S.design === 'roof' && ['turn','pside','pup'].includes(k) ? 4 : m; i.min = -lim; i.max = lim; i.value = S.err[S.side][k]; $('o-'+k).textContent = (S.err[S.side][k] > 0 ? '+' : '')+(+S.err[S.side][k].toFixed(2))+u; }
+  for (const [, f] of FIELDS) for (const [k,,m,,u] of f) { const i = $('e-'+k), lim = roof(S) && ['turn','pside','pup'].includes(k) ? 4 : m; i.min = -lim; i.max = lim; i.value = S.err[S.side][k]; $('o-'+k).textContent = (S.err[S.side][k] > 0 ? '+' : '')+(+S.err[S.side][k].toFixed(2))+u; }
 }
 $('sliders').oninput = e => { const k = e.target.id.slice(2); S.err[S.side][k] = +e.target.value; S.trimmed = false; sync(); soon(rebuild); };
 $('ipd').oninput = e => { S.ipd = +e.target.value; soon(() => spacing(false)); };

@@ -52,7 +52,7 @@ details p{max-width:70ch;margin:.5em 0}
 <dl id="num"></dl><p id="say" aria-live="polite"></p>
 </section>
 <section aria-label="Controls">
-<div><h2>Model</h2><div class="seg" id="design"></div></div>
+<div><h2>Model</h2><div class="seg" id="type"></div><div class="seg" id="size" style="margin-top:6px"></div></div>
 <div class="seg" id="shell"></div>
 <div><label class="r" for="ipd">Eye spacing<input id="ipd" type="range" min="60" max="75" step="0.5"><output for="ipd" id="ipd-o"></output></label></div>
 <div><h2>What went wrong</h2><div class="seg" id="preset"></div></div>
@@ -61,12 +61,13 @@ details p{max-width:70ch;margin:.5em 0}
 <details><summary>How this is calculated, and what it leaves out</summary>
 <p>The lenses, prisms and housings are the project’s C++ models. The page traces green light (555 nm) through every glass surface each time you move a slider. Four rays per barrel set the alignment, as in the C++ program, and Collimate uses the same method: it tilts each whole barrel until light that arrives parallel to the hinge also leaves parallel to it.</p>
 <p>The round views bend a drawn harbour scene using a map fitted to about 120 traced rays per eye. The fit is good to about 1 arcminute out to 2.6° from the centre, and the outer rim is extrapolated. Colour fringing, blur, brightness and stray light are left out. The middle view simply overlays the two images, while real eyes would try to fuse them.</p>
-<p>One arcminute (′) is a sixtieth of a degree. Alignment figures are measured at the eyepiece, where a barrel tilt shows up about 6.8 times larger. Prism errors turn the second prism only, about its own centre. The hinge has a 42 mm arm, is perfectly rigid, and has no play.</p>
+<p>One arcminute (′) is a sixtieth of a degree. Alignment figures are measured at the eyepiece, where a barrel tilt shows up about 6.8 times larger. Prism errors turn the second prism only, about its own centre. The Abbe-Koenig is one solid block, so there they move the whole prism. The hinge is perfectly rigid and has no play. Its arm is 42 mm, except 46 mm on the 8×40 Schmidt-Pechan and 60 mm on the 8×40 reverse Porro.</p>
+<p>Schmidt-Pechan and Abbe-Koenig are both roof prisms. The Schmidt-Pechan is short but needs one mirrored face. The Abbe-Koenig needs no mirror, so it passes about 3% more light than a silvered Schmidt-Pechan, but it makes the 8×25 barrel 43 mm longer and the 8×40 barrel 69 mm longer.</p>
+<p>A reverse Porro has its objectives closer together than its eyepieces. Two 40 mm objectives don’t fit side by side between the eyes, so on the 8×40 they sit above the eyepieces, 56 mm apart, and its prisms are a sixth smaller. That costs almost no light in the middle of the view and about 8% near the edge.</p>
 </details>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="geometry.js"></script><script src="optics.js"></script>
-<script>
+<script src="geometry.js"></script><script src="optics.js"></script><script>
 (function () {
   // The original demo uses two WebGL contexts. Offer its real preview on browsers
   // that cannot initialize the graphics pipeline, rather than leaving a loading screen.

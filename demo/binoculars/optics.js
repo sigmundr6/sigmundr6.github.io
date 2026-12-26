@@ -1,12 +1,12 @@
 /* Exact ray trace of the C++ binocular models, 555 nm. Lengths in mm, light travels along -z.
-   A barrel is described in the neutral hinge frame: pupil at (+-42, 0). The viewer looks along +z,
+   A barrel is described in the neutral hinge frame: pupil at (+-R, 0), R being the hinge arm. The viewer looks along +z,
    so the +x barrel serves the viewer's LEFT eye. */
 const Optics = (() => {
-  const AM = Math.PI / 10800, DEG = Math.PI / 180, R = 42;
+  const AM = Math.PI / 10800, DEG = Math.PI / 180;
   const FIELD = 0.4195;                      // tangent of the half angle at which the field stop cuts the view
-  const SCALE = { roof: 1, porro: 1, p40: 1.6 };
+  const MODEL = Object.fromEntries(Object.entries(GEOMETRY).map(([k, g]) => [k, g.model]));  // scale, R, clock, eyeZ
   // Objective centre of the +x barrel, before the hinge turns it.
-  const eyeOf = {}, objOf = {};
+  const objOf = {};
   const Rz = a => [Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a), 0, 0, 0, 1];
   const Ry = a => [Math.cos(a), 0, Math.sin(a), 0, 1, 0, -Math.sin(a), 0, Math.cos(a)];
   const Rx = a => [1, 0, 0, 0, Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a)];
@@ -14,11 +14,10 @@ const Optics = (() => {
   const app = (m, x, y, z) => [m[0]*x + m[1]*y + m[2]*z, m[3]*x + m[4]*y + m[5]*z, m[6]*x + m[7]*y + m[8]*z];
   const about = (m, p, c) => { const q = app(m, p[0]-c[0], p[1]-c[1], p[2]-c[2]); return [q[0]+c[0], q[1]+c[1], q[2]+c[2]]; };
   const tilt = (yaw, pitch) => mul(Rx(pitch*AM), Ry(yaw*AM));
-  const EYEZ = { roof: -151.66, porro: -119.896542098, p40: -191.834467357 };
 
   for (const k in GEOMETRY) {
     const c = GEOMETRY[k].caps.find(c => c[0] === 'objective0');
-    objOf[k] = [c[1], c[2], 0]; eyeOf[k] = [R, 0, EYEZ[k]];
+    objOf[k] = [c[1], c[2], 0]; 
   }
   const pivotCache = {};
   function prismPivot(design) {
@@ -31,7 +30,7 @@ const Optics = (() => {
   /* err: {yaw,pitch, clock,pyaw,ppitch, ox,oy}; trim: {yaw,pitch}. side +1 is the +x barrel. */
   function barrel(design, side, err, trim) {
     const G = GEOMETRY[design], M = tilt(err.yaw + trim.yaw, err.pitch + trim.pitch);
-    const eye = [side*R, 0, EYEZ[design]], pm = mul(tilt(err.pyaw, err.ppitch), Rz(err.clock*AM));
+    const eye = [side*MODEL[design].R, 0, MODEL[design].eyeZ], pm = mul(tilt(err.pyaw, err.ppitch), Rz(err.clock*AM));
     const pc = prismPivot(design).slice(); pc[0] *= side;
     const matN = m => G.metal.includes(m) ? -1 : G.n[m];
     const caps = G.caps.map(c => {
@@ -48,7 +47,7 @@ const Optics = (() => {
       const black = G.black.includes(g[0]), s = G.surf[g[0]];
       return { v: v[0], e1, e2, n: n.map(x => x/l), black, window: g[0] === 'window', second: g[1], pts: v, f: black ? 0 : matN(s[0]), b: black ? 0 : matN(s[1]) };
     });
-    return { design, side, caps, tris, eye, obj: [side*objOf[design][0], objOf[design][1], 0], scale: SCALE[design], M };
+    return { design, side, caps, tris, eye, obj: [side*objOf[design][0], objOf[design][1], 0], scale: MODEL[design].scale, clock: MODEL[design].clock*DEG, M };
   }
 
   /* Follow one ray. Returns {ok, d, path, hits}. */
@@ -90,8 +89,8 @@ const Optics = (() => {
     return { ok: false, path, hits };
   }
 
-  const CLOCK = 23*DEG, XS = [-7,-3,3,7];
-  const launches = B => XS.map(x => [x*B.scale*Math.cos(CLOCK), B.side*x*B.scale*Math.sin(CLOCK)]);
+  const XS = [-7,-3,3,7];
+  const launches = B => XS.map(x => [x*B.scale*Math.cos(B.clock), B.side*x*B.scale*Math.sin(B.clock)]);
   /* Mean outgoing slope (tan) for a distant point whose light travels along (ux, uy, -1). */
   function exit(B, ux = 0, uy = 0) {
     const l = Math.hypot(ux, uy, 1), m = [0,0,0], z0 = 25*B.scale;
@@ -145,7 +144,7 @@ const Optics = (() => {
   }
   /* Smallest gap (mm) between the two roof prisms. */
   function roofGap(design, err) {
-    if (design !== 'roof') return 1;
+    if (!design.startsWith('roof')) return 1;
     const B = barrel(design, 1, { yaw:0, pitch:0, clock:0, pyaw:0, ppitch:0, ox:0, oy:0 }, { yaw:0, pitch:0 });
     const E = barrel(design, 1, { ...err, yaw:0, pitch:0, ox:0, oy:0 }, { yaw:0, pitch:0 });
     const win = (A, sec) => A.tris.filter(t => t.window && t.second === sec), dist = (t, p) => (p[0]-t.v[0])*t.n[0]+(p[1]-t.v[1])*t.n[1]+(p[2]-t.v[2])*t.n[2];
@@ -157,6 +156,6 @@ const Optics = (() => {
     return Math.min(...E.tris.filter(t => t.second).flatMap(t => t.pts).map(p => face[1]*dist(face[0], p)));
   }
   const NONE = () => ({ yaw:0, pitch:0, clock:0, pyaw:0, ppitch:0, ox:0, oy:0 });
-  return { AM, DEG, R, FIELD, EYEZ, barrel, trace, launches, exit, axis, lean, collimate, fieldMap, roofGap, prismPivot, tilt, Rz, NONE, SCALE };
+  return { AM, DEG, FIELD, MODEL, barrel, trace, launches, exit, axis, lean, collimate, fieldMap, roofGap, prismPivot, tilt, Rz, NONE };
 })();
 if (typeof module !== 'undefined') module.exports = Optics;
