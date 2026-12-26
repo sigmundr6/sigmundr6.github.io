@@ -345,10 +345,11 @@
           </figure>
           <div class="card-body">
             <div class="tags"><span class="tag">C++</span><span class="tag">CUDA</span><span class="tag">Numerical simulation</span><span class="tag alt">2025–2026</span></div>
-            <h3>CUDA Spectral Path Tracer &amp; Thin-Film Dynamics</h3>
-            <p class="desc">From a physically based Monte Carlo renderer to a GPU-accelerated prototype for the optical appearance and dynamics of soap films. The project began as a four-person UC Berkeley CS 184 final project in 2025; my subsequent independent extension in 2026 explores spectral rendering, thin-film fluid transport, evolving geometry, and performance engineering.</p>
+            <h3>CUDA Spectral Path Tracer &amp; Optical Instrument Simulation</h3>
+            <p class="desc">From a physically based Monte Carlo renderer to a GPU-accelerated prototype for the optical appearance and dynamics of soap films. The project began as a four-person UC Berkeley CS 184 final project in 2025; my subsequent independent extension in 2026 explores spectral rendering, thin-film fluid transport, evolving geometry, optical instruments and performance engineering.</p>
             <p class="desc">The original renderer features global illumination, dielectric and thin-film materials, statistical adaptive sampling, direct-light importance sampling and a depth-of-field camera. A custom thin-film BSDF evaluated in RGB with procedural thickness variation produces the characteristic iridescence of soap bubbles and oil films.</p>
             <div class="links">
+              <a class="link-btn" href="demo/binoculars/" target="_blank" rel="noopener">Try interactive binocular demo <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7.5 8.5"/></svg></a>
               <a class="link-btn" href="https://andvvo.github.io/" target="_blank" rel="noopener">Original team final report
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7.5 8.5"/></svg></a>
             </div>
@@ -403,6 +404,14 @@
             <figure class="render-card optical-wide"><a href="images/spectral/pincushion-grid.png" target="_blank" rel="noopener"><img src="images/spectral/pincushion-grid.png" alt="Pincushion distortion" loading="lazy"></a><figcaption><strong>Pincushion distortion</strong><span>A straight grid through the original, flattened and low-dispersion designs illustrates how the flattener reduces distortion.</span></figcaption></figure>
           </div>
           <p class="spectral-caption" style="margin-bottom:28px"><strong>Trade-offs:</strong> the low-dispersion objective (N-FK51A/N-KZFS2) and refitted eyepiece improve on-axis colour and edge sharpness, but lateral colour remains off-axis, the extreme edge is dimmer and yellowish, and manufacturing tolerances and the eye's own chromatic aberration are not modeled. These are simulated optical prescriptions, not a physical instrument.</p>
+          <h4 id="binocular-collimation-demo">Interactive binocular collimation bench · 2026</h4>
+          <p class="spectral-caption gallery-lede">Explore complete hinged roof-prism and Porro-prism binoculars, adjust interpupillary distance (60–75 mm), introduce barrel tilt, prism rotation or objective decentration, and compare the two eyepiece views before and after automatic collimation.</p>
+          <figure class="render-card" style="margin-bottom:16px"><a href="demo/binoculars/" target="_blank" rel="noopener"><img src="demo/binoculars/preview.png" alt="Interactive binocular collimation bench with 3D optical model, rays, separate eyepiece views and alignment controls" loading="lazy"></a><figcaption><strong>Try the interactive demo</strong><span>Rotate the model, follow its ray paths, introduce an alignment fault and select Collimate. The demo runs in your browser; no installation is needed.</span></figcaption></figure>
+          <div class="spectral-features">
+            <div><h5>Modular assembly &amp; numerical alignment</h5><p>A standalone C++17 optical assembly engine constructs exact spherical lens caps and prism facets for fixed or hinged binocular pairs. A finite-difference Newton solver aligns both optical axes with the hinge, with regression tests for ray tracing, multiple eye spacings and internal alignment errors.</p></div>
+            <div><h5>Blender &amp; browser integration</h5><p>A Blender add-on configures the same lens, prism and housing models, displays traced rays and exports scenes for spectral rendering. The browser implementation traces green light through the exported geometry and visualizes alignment, including residual image rotation that whole-barrel trims cannot remove.</p></div>
+          </div>
+          <p class="spectral-caption" style="margin-bottom:28px"><strong>Scope:</strong> The interactive simulation assumes a rigid hinge and monochromatic light (555 nm); the eyepiece images use fitted mappings rather than full spectral rendering. Blur, colour fringing, brightness and manufacturing tolerances are not simulated in the demo.</p>
           <p class="spectral-caption" style="margin-bottom:28px">Original 2025 classroom rendering: <a href="images/bubble.gif" target="_blank" rel="noopener">view the original animation</a>.</p>
           <h4>Measured GPU performance</h4>
           <div class="spectral-metrics">
