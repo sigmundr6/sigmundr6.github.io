@@ -184,7 +184,8 @@
   .ext{font-size:.78rem;color:var(--faint);font-weight:500}
 
   #random-walk-dungeon .thumb{display:grid;place-items:center;min-width:0}
-  #compact-cfm-svc,#random-walk-dungeon{scroll-margin-top:92px}
+  #compact-svc,#compact-cfm-svc,#random-walk-dungeon{scroll-margin-top:92px}
+  #compact-svc .thumb{display:grid;place-items:center;min-width:0}
 
   /* ---------- reveal ---------- */
   .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
@@ -633,7 +634,7 @@
   <!-- ============ 03 AI / DATA ============ -->
   <section id="ai">
     <div class="sec-head reveal">
-      <span class="sec-num">03</span><h2>AI / Data</h2><span class="sec-rule"></span><span class="sec-count">5 projects</span>
+      <span class="sec-num">03</span><h2>AI / Data</h2><span class="sec-rule"></span><span class="sec-count">6 projects</span>
     </div>
     <div class="grid">
       <article class="card reveal">
@@ -675,18 +676,11 @@
           </g>
         </svg></div>
         <div class="card-body">
-          <div class="tags"><span class="tag">PyTorch</span><span class="tag alt">Diffusion Audio · 2026</span></div>
-          <h3>CFM-SVC: Flow-Matching Audio Processing</h3>
-          <p class="desc">Flow-matching audio generation using diffusion transformers, LoRA and a compact six-layer model. On held-out audio, voice-shift augmentation increased nearest-target matches from 33/48 to 38/48; evaluation also exposed a feature-leakage problem.</p>
-          <details class="project-details compact-details">
-            <summary>Architecture, benchmarks &amp; limitations</summary>
-            <div class="detail-content">
-          <p class="desc">Built two flow-matching singing voice conversion systems. V1 trains a Diffusion Transformer from scratch on 1024-dim DAC codec latents (~82M params); V2 adapts a frozen pretrained F5-TTS with rank-16 LoRA injected into every attention projection plus a conditioning adapter, cutting trainable parameters 89% to ~5M. Conditioning fuses Whisper PPG, HuBERT embeddings, CREPE pitch tracks, and speaker d-vectors; a two-stage protocol first trains on multi-speaker singing, then fine-tunes only the speaker projection on the target's speech clips — no singing required. Inference runs Euler ODE sampling through a frozen Vocos vocoder, with a Gradio demo and SLURM training scripts.</p>
-          <p class="desc" id="compact-cfm-svc"><strong>Compact model (December 2026).</strong> Extended the project with a six-layer flow-matching DiT producing 128-band, 44.1 kHz log-mel spectrograms from aligned HuBERT-soft content, pitch and singer embeddings, with BigVGAN reconstruction. On held-out songs, a linear classifier identified the source singer in 201/206 clips, revealing identity leakage in the content features. Voice-shift augmentation raised nearest-target-singer matches from 33/48 to 38/48; stronger guidance reached 42/48 but was rejected after listening because it degraded naturalness.</p>
-          <p class="desc"><strong>Evaluation &amp; next steps.</strong> Against Seed-VC, the compact model measured 11.7 versus 13.6 cents pitch error and 0.96 versus 0.89 content similarity, but Seed-VC performed better in voice identity and a small, single-listener blind test. Pitch/content extractors may favour the compact model. A roughly 122-hour speech-and-singing base dataset is being prepared with two target singers held out entirely; selective adaptation is implemented but not yet evaluated.</p>
-            </div>
-          </details>
-          <p class="note">Research prototype; benchmark results are descriptive, and do not establish overall superiority or unseen-voice generalization.</p>
+          <div class="tags"><span class="tag">PyTorch</span><span class="tag alt">Imperial MSc Coursework · 2026</span></div>
+          <h3>CFM-SVC: Flow-Matching Singing Voice Conversion</h3>
+          <p class="desc">Built two flow-matching systems for Imperial coursework: an approximately 82M-parameter Diffusion Transformer trained from scratch on 1024-dimensional DAC codec latents, and an adaptation of frozen pretrained F5-TTS using rank-16 LoRA and a conditioning adapter, with 5.97M trainable parameters.</p>
+          <p class="desc">Conditioning fuses Whisper PPG, HuBERT embeddings, CREPE pitch tracks and speaker d-vectors. A two-stage protocol first trains on multi-speaker singing, then fine-tunes only the speaker projection using target speech clips. Inference runs Euler ODE sampling through a frozen Vocos vocoder, with a Gradio demo and Python/Bash SLURM training scripts.</p>
+          <p class="note">Imperial College London MSc Computing coursework; separate from my later independent Compact-SVC research project.</p>
         </div>
       </article>
       <article class="card reveal">
@@ -705,6 +699,48 @@
           <h3>WordNet Visualizer</h3>
           <p class="desc">Parsed large synonym–hyponym CSV datasets (400 MiB+) and constructed directed word graphs with efficient BFS traversal and pruning. Generated interactive HTML visualizations for exploring lexical relationships.</p>
           <p class="note">Private repository — access on request.</p>
+        </div>
+      </article>
+      <article class="card featured" id="compact-svc">
+        <div class="thumb compact-architecture"><svg class="ph" viewBox="0 0 800 500" role="img" aria-label="Compact-SVC pipeline: source content, pitch, energy and clarity plus target spectral statistics and aligned reference frames feed an eight-block flow-matching transformer, then BigVGAN produces audio.">
+          <defs>
+            <linearGradient id="g-compact-svc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fd1c5"/><stop offset="1" stop-color="#8b7cf6"/></linearGradient>
+          </defs>
+          <rect width="800" height="500" fill="#0b0f18"/>
+          <g font-family="Inter,Arial,sans-serif" fill="#eceff5">
+            <text x="48" y="57" font-size="28" font-weight="700">Compact-SVC</text>
+            <text x="48" y="88" font-size="18" fill="#9aa4b5">42.5M parameters · Conditional flow matching</text>
+            <g fill="#141d2a" stroke="#4fd1c5" stroke-width="1.5">
+              <rect x="48" y="117" width="335" height="92" rx="12"/><rect x="417" y="117" width="335" height="92" rx="12"/>
+            </g>
+            <text x="68" y="148" font-size="19" font-weight="700">Source performance</text><text x="68" y="174" font-size="16" fill="#9aa4b5">ContentVec · pitch · energy · clarity</text>
+            <text x="437" y="148" font-size="19" font-weight="700">Target reference</text><text x="437" y="174" font-size="16" fill="#9aa4b5">Mel statistics · aligned content frames</text>
+            <g fill="none" stroke="#8b7cf6" stroke-width="3"><path d="M216 209V232H400V250M584 209V232H400"/><path d="M400 338V359"/></g>
+            <rect x="154" y="250" width="492" height="88" rx="14" fill="#1d2433" stroke="url(#g-compact-svc)" stroke-width="2"/>
+            <text x="400" y="282" font-size="23" font-weight="700" text-anchor="middle">8-block DiT · width 512 · 8 heads</text>
+            <text x="400" y="310" font-size="18" fill="#9aa4b5" text-anchor="middle">32 steps → 128-band log-mel</text>
+            <rect x="219" y="359" width="362" height="75" rx="14" fill="#141d2a" stroke="#4fd1c5" stroke-width="1.5"/>
+            <text x="400" y="388" font-size="21" font-weight="700" text-anchor="middle">BigVGAN vocoder</text>
+            <text x="400" y="414" font-size="17" fill="#9aa4b5" text-anchor="middle">44.1 kHz audio</text>
+          </g>
+        </svg></div>
+        <div class="card-body">
+          <div class="tags"><span class="tag">PyTorch</span><span class="tag alt">Independent Research · December 2026</span></div>
+          <h3>Compact-SVC: Speech-to-Singing Voice Conversion</h3>
+          <p class="desc">Independent follow-up to my Imperial coursework: a 42.5M-parameter flow-matching transformer trained on 149 people (59.8 hours of speech and 62.5 hours of singing). The system adapts a singing voice from target speech and uses a resumable CLI for preprocessing, adaptation, conversion and octave correction.</p>
+          <p class="desc">On the documented 16 GB GPU, adaptation took about six minutes using under 4 GB of GPU memory, and conversion of a 30-second vocal recording took well under a minute. An octave-error check corrected 666/747 synthetic octave errors without changing any of 13,031 correct notes in the documented test.</p>
+          <div class="links">
+            <a class="link-btn" href="https://github.com/sigmundr6/compact-svc" target="_blank" rel="noopener">View public code &amp; experiments</a>
+          </div>
+          <details class="project-details compact-details" id="compact-cfm-svc">
+            <summary>Architecture, earlier experiments, benchmarks &amp; limitations</summary>
+            <div class="detail-content">
+              <p class="desc"><strong>Current model (27 December 2026).</strong> Eight transformer blocks, width 512, eight attention heads and 32 flow-matching steps produce 128-band log-mel spectrograms at 44.1 kHz; BigVGAN reconstructs the audio. ContentVec features (768→256), CREPE pitch, smoothed energy and clarity condition the source; target mel mean/spread and aligned reference content condition the network. Voice-shift augmentation and masking of singer identity are used in base training.</p>
+              <p class="desc"><strong>Earlier six-layer experiments.</strong> A linear classifier identified the source singer in 201/206 held-out clips with HuBERT-soft features, exposing identity leakage. Voice-shift augmentation improved nearest-target-singer matches from 33/48 to 38/48; stronger guidance reached 42/48 but was rejected after listening because it degraded naturalness. Against Seed-VC, the earlier compact model measured 11.7 versus 13.6 cents pitch error and 0.96 versus 0.89 content similarity, but Seed-VC performed better in voice identity and a small blind test. Feature extractors may favour our model. These are earlier results, not evaluations of the current 42.5M model.</p>
+              <p class="desc"><strong>Current-model evaluation.</strong> Small blind comparisons with one listener and two target singers preferred the adapted model in 7/8 pairs against Seed-VC (unequal setup: 45–60 minutes of speech for training ours versus about 15 seconds of reference and no training for Seed-VC). Against so-vits-svc 4.1, the tenor was preferred in all eight pairs; the alto was weaker (1 preferred ours, 2 preferred baseline, 5 ties). These comparisons do not establish overall superiority. On four additional speakers, 13/16 conversions scored closest to the intended voice by computer metric; speech recognition word error was 20–29% versus 12% for the original singing. Octave-error correction was not tested on low bass voices. Singing far from the target's likely range remains a weakness; the public repository documents unsuccessful tests too.</p>
+            </div>
+          </details>
+          <p class="note">MIT-licensed code, tests and evaluation documentation; no trained model or weights distributed. Models trained with the documented non-commercial datasets are for non-commercial use. Use only voices with consent.</p>
         </div>
       </article>
       <article class="card featured" id="random-walk-dungeon">
