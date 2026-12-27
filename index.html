@@ -109,11 +109,12 @@
   .hero-frame{border-radius:22px;overflow:hidden;border:1px solid var(--border-strong);
     box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 60px rgba(139,124,246,.12);
     position:relative;background:var(--card)}
-  .hero-frame img{width:100%;aspect-ratio:1/1;object-fit:cover}
-  .hero-caption{position:absolute;left:16px;bottom:16px;right:16px;
-    background:rgba(10,12,17,.72);backdrop-filter:blur(10px);
-    border:1px solid var(--border);border-radius:12px;padding:11px 15px;font-size:.82rem;color:var(--muted)}
+  .hero-frame video,.hero-frame img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#090b10}
+  .hero-caption{background:var(--card);border-top:1px solid var(--border);
+    padding:12px 15px;font-size:.82rem;color:var(--muted)}
   .hero-caption strong{color:var(--text);font-weight:600;display:block;font-size:.86rem}
+  .hero-caption a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+  .hero-caption a:focus-visible,.hero-frame video:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
   .hero-visual::before{content:"";position:absolute;inset:-24px;z-index:-1;border-radius:30px;
     background:radial-gradient(closest-side,rgba(139,124,246,.22),transparent 70%);filter:blur(10px)}
   @media(max-width:960px){header{grid-template-columns:1fr;padding-top:120px}.hero-visual{max-width:520px}}
@@ -305,8 +306,11 @@
   </div>
   <div class="hero-visual">
     <div class="hero-frame">
-      <img src="https://sigmundr6.github.io/images/bubble.gif" alt="Spectral path tracer rendering of a soap bubble showing thin-film interference">
-      <div class="hero-caption"><strong>Spectral Path Tracer &amp; Thin-Film Dynamics</strong>Original course-team optical demo; expanded in 2026 into a CUDA rendering and bubble-dynamics prototype</div>
+      <video id="hero-bubble" controls muted loop playsinline preload="metadata" poster="images/spectral/sunlit-bubble.png" aria-label="Sunlit soap bubble with swirling spectral interference colours">
+        <source src="images/spectral/sunlit-bubble.mp4" type="video/mp4">
+        <img src="images/spectral/sunlit-bubble.png" alt="Sunlit soap bubble with swirling spectral interference colours">
+      </video>
+      <div class="hero-caption"><strong><a href="#spectral-pathtracer">Spectral Path Tracer &amp; Thin-Film Dynamics</a></strong>Sunlit soap-film rendering from my independent 2026 CUDA spectral rendering and film-flow extension of the original course-team project.</div>
     </div>
   </div>
 </header>
@@ -942,6 +946,21 @@
   document.addEventListener('scroll', onScroll, {passive:true});
   onScroll();
 
+
+  // Keep motion opt-in for visitors who prefer reduced motion. Native controls
+  // allow every visitor to pause or play the animation; autoplay failures keep the poster.
+  var heroBubble = document.getElementById('hero-bubble');
+  if(heroBubble){
+    var motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function respectMotionPreference(event){
+      if(event.matches) heroBubble.pause();
+    }
+    if(!motionPreference.matches){
+      heroBubble.play().catch(function(){});
+    }
+    if(motionPreference.addEventListener) motionPreference.addEventListener('change',respectMotionPreference);
+    else if(motionPreference.addListener) motionPreference.addListener(respectMotionPreference);
+  }
 
   // Native details work without JS. Full view is an optional shareable mode.
   var disclosures = Array.prototype.slice.call(document.querySelectorAll('details.project-details'));
