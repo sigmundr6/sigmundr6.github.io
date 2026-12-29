@@ -195,7 +195,8 @@
 
   #random-walk-dungeon .thumb{display:grid;place-items:center;min-width:0}
   #compact-svc,#compact-cfm-svc,#random-walk-dungeon{scroll-margin-top:92px}
-  #compact-svc .thumb{display:grid;place-items:center;min-width:0}
+  #compact-svc .thumb,#lithium-ion-migration .thumb{display:grid;place-items:center;min-width:0}
+  #lithium-ion-migration,#lithium-ion-migration-methods{scroll-margin-top:92px}
 
   /* ---------- reveal ---------- */
   .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
@@ -650,9 +651,55 @@
   <!-- ============ 03 AI / DATA ============ -->
   <section id="ai">
     <div class="sec-head reveal">
-      <span class="sec-num">03</span><h2>AI / Data</h2><span class="sec-rule"></span><span class="sec-count">6 projects</span>
+      <span class="sec-num">03</span><h2>AI / Data</h2><span class="sec-rule"></span><span class="sec-count">7 projects</span>
     </div>
     <div class="grid">
+      <article class="card featured" id="lithium-ion-migration">
+        <div class="thumb migration-chart"><svg class="ph" viewBox="0 0 800 500" role="img" aria-label="Material-disjoint DFT barrier prediction: crystal-only MAE 0.480 eV; midpoint MAE 0.313 eV; position-aware pathway MAE 0.276 eV. Five folds, 1,681 held-out migration events; lower is better.">
+          <defs>
+            <linearGradient id="g-migration" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b7cf6"/><stop offset="1" stop-color="#4fd1c5"/></linearGradient>
+            <pattern id="p-migration" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#273141" stroke-width="1"/></pattern>
+          </defs>
+          <rect width="800" height="500" fill="#0b0f18"/>
+          <rect width="800" height="500" fill="url(#p-migration)" opacity=".35"/>
+          <g font-family="Inter,Arial,sans-serif" fill="#eceff5">
+            <text x="48" y="55" font-size="27" font-weight="700">Learning from the migration path</text>
+            <text x="48" y="88" font-size="18" fill="#9aa4b5">Pooled out-of-fold mean absolute error · lower is better</text>
+            <text x="48" y="145" font-size="20">Crystal-only graph</text>
+            <rect x="48" y="157" width="576" height="35" rx="7" fill="#596175"/>
+            <text x="638" y="182" font-size="21" font-weight="600">0.480 eV</text>
+            <text x="48" y="238" font-size="20">Midpoint environment</text>
+            <rect x="48" y="250" width="375.6" height="35" rx="7" fill="#8b7cf6"/>
+            <text x="438" y="275" font-size="21">0.313 eV</text>
+            <text x="48" y="331" font-size="20">Position-aware pathway</text>
+            <rect x="48" y="343" width="331.2" height="35" rx="7" fill="url(#g-migration)"/>
+            <text x="394" y="368" font-size="21" fill="#4fd1c5" font-weight="700">0.276 eV</text>
+            <text x="48" y="435" font-size="18" fill="#9aa4b5">5 material-disjoint folds · 1,681 held-out migration events</text>
+            <text x="48" y="463" font-size="17" fill="#9aa4b5">LiTraj nebDFT2k · DFT-relaxed paths and DFT targets</text>
+          </g>
+        </svg></div>
+        <div class="card-body">
+          <div class="tags"><span class="tag">PyTorch · Graph Neural Networks</span><span class="tag alt">Imperial MSc Dissertation · 2026</span></div>
+          <h3>Learning Representations of Lithium-Ion Migration Pathways for Barrier Prediction</h3>
+          <p class="desc">My MSc Computing dissertation at Imperial College London, supervised by Tolga Birdal. I proposed this interdisciplinary research problem, identified the LiTraj materials dataset, and designed a quantifiable problem: can a graph neural network predict the energy barrier for lithium-ion diffusion more accurately by representing the evolving atomic environment along the migration path?</p>
+          <p class="desc">Built a periodic crystal graph and pathway-aware representations, comparing 12 alternatives and randomized/shuffled controls. In the public material-disjoint evaluation, the position-aware pathway reduced pooled out-of-fold mean absolute error from <strong>0.313 to 0.276 eV</strong> relative to the midpoint baseline; the improvement held across all five folds (1,681 migration events).</p>
+          <p class="desc">A separate multi-fidelity experiment used inexpensive bond-valence site-energy (BVSE) paths and a calibrated barrier plus learned residual to predict density-functional theory (DFT) barriers. Its pooled MAE fell from <strong>0.316 to 0.248 eV</strong> compared with an affine-calibrated BVSE-only baseline, without using a DFT-relaxed trajectory at inference.</p>
+          <div class="links">
+            <a class="link-btn" href="https://github.com/sigmundr6/migration-rep" target="_blank" rel="noopener">Public research code &amp; results</a>
+            <a class="link-btn" href="https://github.com/sigmundr6/migration-rep/blob/main/results/interactive_method_comparison.html" target="_blank" rel="noopener">Interactive comparison file</a>
+          </div>
+          <details class="project-details compact-details" id="lithium-ion-migration-methods">
+            <summary>Model architecture, experimental design &amp; reproducibility</summary>
+            <div class="detail-content">
+              <p class="desc"><strong>Representations.</strong> A periodic crystal graph encodes local atomic environments; weighted hyperedges and trajectory graphs represent the migrating ion’s surroundings, ordering and reaction-coordinate position. Twelve-method comparisons include crystal-only, midpoint, whole-path, positional, segmented, geometric bottleneck and coordination-based representations, plus randomized and shuffled controls to test what information matters.</p>
+              <p class="desc"><strong>Validation.</strong> The public analysis uses a shared sample-construction and training pipeline, repeated seeds and material-disjoint folds to evaluate generalization to unseen materials. The DFT-path pooled MAEs were 0.480 eV (crystal graph), 0.313 eV (midpoint), 0.329 eV (unordered trajectory) and 0.276 eV (position-aware). The unordered trajectory did not improve over midpoint on average, illustrating why geometry and ordering matter. The BVSE-calibrated residual model improved over its affine baseline in every fold.</p>
+              <p class="desc"><strong>Reproducible workflow.</strong> Modular Python/PyTorch code, synthetic checks, unit tests, dataset audits, preprocessing caches, checkpoint/resume, and CLI experiment runners support controlled comparisons and saved per-sample predictions. A standalone Plotly comparison can be downloaded from the repository and opened locally. Full downloaded datasets, trained checkpoints and the assessed dissertation manuscript are not included.</p>
+              <p class="note">These are computational benchmark results, not experimental battery validation. Dataset credit: <a href="https://doi.org/10.1038/s41524-025-01571-z" target="_blank" rel="noopener">Dembitskiy et al., LiTraj (2025)</a>; crystal structures originate from the Materials Project.</p>
+              <div class="links"><a class="link-btn" href="https://github.com/sigmundr6/migration-rep/blob/main/Proj/results/material_disjoint_evaluation/summary.csv" target="_blank" rel="noopener">Material-disjoint metrics</a><a class="link-btn" href="https://github.com/sigmundr6/migration-rep/blob/main/Proj/results/material_disjoint_evaluation/paired_fold_effect_summary.csv" target="_blank" rel="noopener">Paired fold comparisons</a></div>
+            </div>
+          </details>
+        </div>
+      </article>
       <article class="card reveal">
         <div class="thumb"><svg class="ph" viewBox="0 0 800 500" role="img" aria-label="Abstract visualization for the acute kidney injury detection system">
           <defs>
