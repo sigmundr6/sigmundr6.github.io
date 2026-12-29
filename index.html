@@ -197,6 +197,10 @@
   #compact-svc,#compact-cfm-svc,#random-walk-dungeon{scroll-margin-top:92px}
   #compact-svc .thumb,#lithium-ion-migration .thumb{display:grid;place-items:center;min-width:0}
   #lithium-ion-migration,#lithium-ion-migration-methods{scroll-margin-top:92px}
+  #lithium-ion-migration{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+  #lithium-ion-migration .migration-chart{align-self:center;margin:18px;border:1px solid var(--border);border-radius:12px}
+  #lithium-ion-migration>.project-details{grid-column:1/-1;margin:0 24px 22px}
+  @media(max-width:860px){#lithium-ion-migration{grid-template-columns:1fr}#lithium-ion-migration .migration-chart{margin:16px 16px 0}#lithium-ion-migration>.project-details{margin:0 16px 16px}}
 
   /* ---------- reveal ---------- */
   .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
@@ -681,14 +685,15 @@
         <div class="card-body">
           <div class="tags"><span class="tag">PyTorch · Graph Neural Networks</span><span class="tag alt">Imperial MSc Dissertation · 2026</span></div>
           <h3>Learning Representations of Lithium-Ion Migration Pathways for Barrier Prediction</h3>
-          <p class="desc">My MSc Computing dissertation at Imperial College London, supervised by Tolga Birdal. I proposed this interdisciplinary research problem, identified the LiTraj materials dataset, and designed a quantifiable problem: can a graph neural network predict the energy barrier for lithium-ion diffusion more accurately by representing the evolving atomic environment along the migration path?</p>
-          <p class="desc">Built a periodic crystal graph and pathway-aware representations, comparing 12 alternatives and randomized/shuffled controls. In the public material-disjoint evaluation, the position-aware pathway reduced pooled out-of-fold mean absolute error from <strong>0.313 to 0.276 eV</strong> relative to the midpoint baseline; the improvement held across all five folds (1,681 migration events).</p>
-          <p class="desc">A separate multi-fidelity experiment used inexpensive bond-valence site-energy (BVSE) paths and a calibrated barrier plus learned residual to predict density-functional theory (DFT) barriers. Its pooled MAE fell from <strong>0.316 to 0.248 eV</strong> compared with an affine-calibrated BVSE-only baseline, without using a DFT-relaxed trajectory at inference.</p>
+          <p class="desc">My MSc Computing dissertation at Imperial College London, supervised by Tolga Birdal. I proposed the interdisciplinary topic, sourced the LiTraj dataset, and designed a graph neural network to predict lithium-ion migration energy barriers from atomic environments and pathway geometry.</p>
+          <p class="desc">Compared 12 representations with randomized/shuffled controls. In the material-disjoint evaluation, a position-aware pathway reduced pooled mean absolute error from <strong>0.313 to 0.276 eV</strong> relative to the midpoint baseline; the improvement held across all five folds (1,681 migration events).</p>
+          <p class="desc">A multi-fidelity model combining inexpensive bond-valence site-energy (BVSE) paths with a learned residual reduced pooled MAE from <strong>0.316 to 0.248 eV</strong> against an affine-calibrated BVSE baseline, without a density-functional theory (DFT)-relaxed trajectory at inference.</p>
           <div class="links">
             <a class="link-btn" href="https://github.com/sigmundr6/migration-rep" target="_blank" rel="noopener">Public research code &amp; results</a>
             <a class="link-btn" href="https://github.com/sigmundr6/migration-rep/blob/main/results/interactive_method_comparison.html" target="_blank" rel="noopener">Interactive comparison file</a>
           </div>
-          <details class="project-details compact-details" id="lithium-ion-migration-methods">
+        </div>
+        <details class="project-details compact-details" id="lithium-ion-migration-methods">
             <summary>Model architecture, experimental design &amp; reproducibility</summary>
             <div class="detail-content">
               <p class="desc"><strong>Representations.</strong> A periodic crystal graph encodes local atomic environments; weighted hyperedges and trajectory graphs represent the migrating ion’s surroundings, ordering and reaction-coordinate position. Twelve-method comparisons include crystal-only, midpoint, whole-path, positional, segmented, geometric bottleneck and coordination-based representations, plus randomized and shuffled controls to test what information matters.</p>
@@ -697,8 +702,7 @@
               <p class="note">These are computational benchmark results, not experimental battery validation. Dataset credit: <a href="https://doi.org/10.1038/s41524-025-01571-z" target="_blank" rel="noopener">Dembitskiy et al., LiTraj (2025)</a>; crystal structures originate from the Materials Project.</p>
               <div class="links"><a class="link-btn" href="https://github.com/sigmundr6/migration-rep/blob/main/Proj/results/material_disjoint_evaluation/summary.csv" target="_blank" rel="noopener">Material-disjoint metrics</a><a class="link-btn" href="https://github.com/sigmundr6/migration-rep/blob/main/Proj/results/material_disjoint_evaluation/paired_fold_effect_summary.csv" target="_blank" rel="noopener">Paired fold comparisons</a></div>
             </div>
-          </details>
-        </div>
+        </details>
       </article>
       <article class="card reveal">
         <div class="thumb"><svg class="ph" viewBox="0 0 800 500" role="img" aria-label="Abstract visualization for the acute kidney injury detection system">
