@@ -75,7 +75,17 @@
     transition:border-color .2s,background .2s;display:inline-flex;align-items:center;gap:7px}
   .nav-cta:hover{border-color:var(--accent);background:var(--accent-soft)}
   .nav-cta svg{width:15px;height:15px}
-  @media(max-width:860px){.nav-links{display:none}}
+  .nav-socials{display:flex;align-items:center;gap:8px;flex:none}
+  .nav-cta{white-space:nowrap}
+  .nav-cta svg{flex:none}
+  .nav-cta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  @media(max-width:1020px){.nav-links{display:none}}
+  @media(max-width:480px){
+    .nav-inner{padding:0 18px;gap:10px}
+    .nav-cta{width:40px;height:40px;padding:0;justify-content:center}
+    .nav-cta svg{width:18px;height:18px}
+    .nav-cta span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  }
 
   /* ---------- hero ---------- */
   header{max-width:var(--max);margin:0 auto;padding:150px 28px 70px;
@@ -281,10 +291,16 @@
       <a href="#research">Research</a>
       <a href="#beyond">Beyond&nbsp;Tech</a>
     </div>
-    <a class="nav-cta" href="https://github.com/sigmundr6" target="_blank" rel="noopener">
+    <div class="nav-socials">
+    <a class="nav-cta" href="https://github.com/sigmundr6" target="_blank" rel="noopener" aria-label="GitHub profile" title="GitHub profile">
       <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-      GitHub
+      <span>GitHub</span>
     </a>
+    <a class="nav-cta" href="https://www.linkedin.com/in/hector-li-10574173/" target="_blank" rel="noopener" aria-label="LinkedIn profile" title="LinkedIn profile">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M14.81 0H1.18C.53 0 0 .52 0 1.17v13.66C0 15.48.53 16 1.18 16h13.63c.66 0 1.19-.52 1.19-1.17V1.17C16 .52 15.47 0 14.81 0zM4.75 13.63H2.38V6h2.37v7.63zM3.57 4.96a1.38 1.38 0 1 1 0-2.76 1.38 1.38 0 0 1 0 2.76zm10.06 8.67h-2.37V9.92c0-.89-.02-2.03-1.24-2.03-1.24 0-1.43.97-1.43 1.97v3.77H6.22V6h2.27v1.04h.03c.32-.6 1.1-1.24 2.26-1.24 2.41 0 2.85 1.59 2.85 3.65v4.18z"/></svg>
+      <span>LinkedIn</span>
+    </a>
+    </div>
   </div>
 </nav>
 
